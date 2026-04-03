@@ -7,6 +7,10 @@ const totalAmountDisplay = document.getElementById('totalAmount');
 const friendCountInput = document.getElementById('friendCount');
 const perPersonAmountDisplay = document.getElementById('perPersonAmount');
 
+// Counter buttons
+const decreaseBtn = document.getElementById('decreaseBtn');
+const increaseBtn = document.getElementById('increaseBtn');
+
 // Modal Elements
 const payBox = document.getElementById('payBox');
 const qrModal = document.getElementById('qrModal');
@@ -26,8 +30,23 @@ const MY_NAME = "Sumit Rathod";
 // Event Listeners
 addBtn.addEventListener('click', addExpense);
 friendCountInput.addEventListener('input', updateCalculations);
+decreaseBtn.addEventListener('click', decreaseFriendCount);
+increaseBtn.addEventListener('click', increaseFriendCount);
 payBox.addEventListener('click', openQRModal);
 closeBtn.addEventListener('click', closeQRModal);
+
+// Allow Enter key to add expense
+expenseAmountInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        addExpense();
+    }
+});
+
+expenseNameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        addExpense();
+    }
+});
 
 // Close modal if user clicks outside of it
 window.addEventListener('click', (event) => {
@@ -36,12 +55,27 @@ window.addEventListener('click', (event) => {
     }
 });
 
+function decreaseFriendCount() {
+    let current = parseInt(friendCountInput.value);
+    if (current > 1) {
+        friendCountInput.value = current - 1;
+        updateCalculations();
+    }
+}
+
+function increaseFriendCount() {
+    let current = parseInt(friendCountInput.value);
+    friendCountInput.value = current + 1;
+    updateCalculations();
+}
+
 function addExpense() {
     let name = expenseNameInput.value.trim();
     const amount = parseFloat(expenseAmountInput.value);
 
     if (isNaN(amount) || amount <= 0) {
         alert('Please enter a valid amount greater than 0.');
+        expenseAmountInput.focus();
         return;
     }
 
@@ -54,21 +88,34 @@ function addExpense() {
 
     expenseNameInput.value = '';
     expenseAmountInput.value = '';
+    expenseNameInput.focus();
 
     renderList();
     updateCalculations();
 }
 
 function renderList() {
+    if (expenses.length === 0) {
+        expenseList.innerHTML = `
+            <li class="empty-state">
+                <i class="fas fa-receipt"></i>
+                <p>No expenses added yet</p>
+                <span>Start by adding your first expense above</span>
+            </li>
+        `;
+        return;
+    }
+
     expenseList.innerHTML = '';
-    expenses.forEach(expense => {
+    expenses.forEach((expense, index) => {
         const li = document.createElement('li');
         
         const nameSpan = document.createElement('span');
+        nameSpan.classList.add('expense-name');
         nameSpan.textContent = expense.name;
         
         const amountSpan = document.createElement('span');
-        amountSpan.classList.add('amount');
+        amountSpan.classList.add('expense-amount');
         amountSpan.textContent = `₹${expense.amount.toFixed(2)}`;
 
         li.appendChild(nameSpan);
